@@ -22,7 +22,9 @@ body{margin:0;background:#fff;padding:18px 16px 110px}
 .chips span:hover{background:#e0e0e0}
 
 #chat{max-height:460px;overflow-y:auto;scroll-behavior:smooth}
-.msg{margin:10px 0;padding:12px 14px;border-radius:14px;word-break:break-word}
+.qa-block{margin-bottom:14px;border-bottom:1px solid #eef0f2;padding-bottom:10px}
+.qa-block:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.msg{margin:8px 0;padding:12px 14px;border-radius:14px;word-break:break-word}
 .msg .sender{font-weight:700;font-size:13px;margin-bottom:4px}
 .msg .text-content{white-space:pre-wrap;line-height:1.55;font-size:15px}
 .msg.user-msg{background:#e9f5ff;border:1px solid #d0e7ff;border-radius:14px 14px 4px 14px}
@@ -65,9 +67,11 @@ body{margin:0;background:#fff;padding:18px 16px 110px}
     <span onclick="quick('Shayari sunao')">Shayari</span>
   </div>
   <div id="chat">
-    <div class="msg ai-msg">
-      <div class="sender">AI MAX</div>
-      <div class="text-content">Namaste! Kuch bhi puchiye, main madad ke liye taiyar hoon.</div>
+    <div class="qa-block">
+      <div class="msg ai-msg">
+        <div class="sender">AI MAX</div>
+        <div class="text-content">Namaste! Kuch bhi puchiye, main madad ke liye taiyar hoon.</div>
+      </div>
     </div>
   </div>
 </div>
@@ -128,6 +132,8 @@ function quick(t){
   ask();
 }
 
+var turnCounter = 0;
+
 async function ask(){
   var input = document.getElementById("userInput");
   var q = input.value.trim();
@@ -135,11 +141,20 @@ async function ask(){
 
   var chat = document.getElementById("chat");
   var safeQuestion = escapeHtml(q);
-  chat.innerHTML += '<div class="msg user-msg"><div class="sender">Tum</div><div class="text-content">' + safeQuestion + '</div></div>';
   input.value = "";
 
-  chat.innerHTML += '<div class="msg loading-msg" id="loading">AI MAX likh raha hai...</div>';
-  chat.scrollTop = chat.scrollHeight;
+  turnCounter++;
+  var turnId = "turn-" + turnCounter;
+
+  var block = document.createElement("div");
+  block.className = "qa-block";
+  block.id = turnId;
+  block.innerHTML = 
+    '<div class="msg user-msg"><div class="sender">Tum</div><div class="text-content">' + safeQuestion + '</div></div>' +
+    '<div class="msg loading-msg" id="loading-' + turnId + '">AI MAX likh raha hai...</div>';
+
+  chat.prepend(block);
+  chat.scrollTop = 0;
 
   try {
     var res = await fetch("/.netlify/functions/gemini", {
@@ -148,18 +163,27 @@ async function ask(){
       body: JSON.stringify({ message: q })
     });
     var data = await res.json();
-    var loadingElem = document.getElementById("loading");
-    if(loadingElem) loadingElem.remove();
+    var loadingElem = document.getElementById("loading-" + turnId);
 
     var cleanReply = cleanWhatsAppStyle(data.reply || "");
     var safeReply = escapeHtml(cleanReply);
-    chat.innerHTML += '<div class="msg ai-msg"><div class="sender">AI MAX</div><div class="text-content">' + safeReply + '</div></div>';
-    chat.scrollTop = chat.scrollHeight;
+    var replyHtml = '<div class="msg ai-msg"><div class="sender">AI MAX</div><div class="text-content">' + safeReply + '</div></div>';
+
+    if (loadingElem) {
+      loadingElem.outerHTML = replyHtml;
+    } else {
+      block.insertAdjacentHTML('beforeend', replyHtml);
+    }
+    chat.scrollTop = 0;
   } catch(e) {
-    var loadingElem = document.getElementById("loading");
-    if(loadingElem) loadingElem.remove();
-    chat.innerHTML += '<div class="msg ai-msg"><div class="sender">AI MAX</div><div class="text-content">Error: Jawab laane me pareshani aayi. Kripya dobara try karein.</div></div>';
-    chat.scrollTop = chat.scrollHeight;
+    var loadingElem = document.getElementById("loading-" + turnId);
+    var errHtml = '<div class="msg ai-msg"><div class="sender">AI MAX</div><div class="text-content">Error: Jawab laane me pareshani aayi. Kripya dobara try karein.</div></div>';
+    if (loadingElem) {
+      loadingElem.outerHTML = errHtml;
+    } else {
+      block.insertAdjacentHTML('beforeend', errHtml);
+    }
+    chat.scrollTop = 0;
   }
 }
 </script>
