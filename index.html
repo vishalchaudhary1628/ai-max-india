@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AI MAX - Designed & Built by Vishal Chaudhary</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,sans-serif} body{margin:0;background:#fff;padding:18px 16px 110px}
+.top{display:flex;justify-content:space-between;align-items:center} .logo{font-size:42px;font-weight:900;background:linear-gradient(90deg,#7b2ff7,#2f7bff);-webkit-background-clip:text;color:transparent}
+.search{display:flex;align-items:center;gap:12px;border:1.5px solid #ddd;border-radius:14px;padding:14px;margin:22px 0;cursor:pointer} .search input{border:none;outline:none;width:100%;font-size:17px}
+.credit{text-align:center;color:#777;font-size:13px;margin:-10px 0 10px} .credit b{color:#7b2ff7}
+.tools{display:flex;justify-content:space-between;align-items:center} .tools b{font-size:22px} .tools span{color:#7b2ff7}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px} .card{border:1px solid #eee;border-radius:20px;padding:20px 10px;text-align:center;box-shadow:0 6px 16px #f0f0f0;cursor:pointer} .icon{width:100px;height:100px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;color:white;margin:auto} .b1{background:#1a6cff}.b2{background:linear-gradient(135deg,#ff2ea6,#a32eff)}.b3{background:#ffb400}.b4{background:#00b87a}.b5{background:#ff5722}.b6{background:#673ab7}.b7{background:#009688}.b8{background:#e91e63}
+.card b{font-size:17px} .card p{margin:6px 0 0;color:#444;font-size:15px}
+#chatBox{display:none;background:#f6f6f6;border-radius:16px;padding:12px;margin-top:16px} #chat{max-height:420px;overflow:auto} .msg{margin:8px 0;background:white;padding:12px;border-radius:12px;white-space:pre-wrap;line-height:1.5} .row{display:flex;gap:8px;margin-top:10px} .row input{flex:1;padding:13px;border-radius:12px;border:1px solid #ddd;font-size:16px} .row button{background:black;color:white;border:none;padding:13px 18px;border-radius:12px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;display:flex;justify-content:space-around;padding:12px 0;border-top:1px solid #eee} .nav div{text-align:center;color:#888} .nav .on{color:#7b2ff7}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px} .chips span{background:#eee;padding:7px 12px;border-radius:20px;font-size:13px;cursor:pointer}
+</style></head>
+<body>
+<div class="top"><div class="logo">✦ AI MAX</div><div style="font-size:30px">🔔 👤</div></div>
+<div class="credit">Designed & Built by <b>Vishal Chaudhary</b></div>
+<div class="search" onclick="openChat('')"><span style="font-size:28px">🔍</span><div><div style="font-size:18px;color:#555">Ask Anything</div><div style="font-size:18px;color:#555">कुछ भी पूछें</div></div></div>
+
+<div id="chatBox"><div id="chat"><div class="msg"><b>AI MAX:</b> Namaste!</div></div>
+<div class="chips"><span onclick="quick('B.Tech ka project idea do')">B.Tech Project</span><span onclick="quick('Previous year paper kaise padhu?')">PYQ Paper</span><span onclick="quick('YouTube ke liye script likho')">YouTube Script</span><span onclick="quick('Shayari sunao')">Shayari</span></div>
+<div class="row"><input id="userInput" placeholder="Yaha likho..."><button onclick="ask()">Puchho</button></div></div>
+
+<div class="tools"><b>AI Tools for You</b><span>सभी टूल्स</span></div>
+<div class="grid">
+<div class="card" onclick="openChat('Chat AI')"><div class="icon b1">💬</div><br><b>Chat AI</b><p>अब करें AI से बात</p></div>
+<div class="card" onclick="openChat('Mujhe photo edit karne ke ideas do')"><div class="icon b2">🪄</div><br><b>Photo Generator</b><p>फोटो बनाएं AI से</p></div>
+<div class="card" onclick="openChat('Mera homework me madad karo')"><div class="icon b3">🎓</div><br><b>Homework Helper</b><p>होमवर्क में मदद</p></div>
+<div class="card" onclick="openChat('Ek acchi shayari sunao')"><div class="icon b4">🪶</div><br><b>Shayari Status Maker</b><p>शायरी & Status बनाएं</p></div>
+<div class="card" onclick="openChat('Previous year paper chahiye')"><div class="icon b5">📚</div><br><b>PYQ Papers</b><p>Job / Exam Papers</p></div>
+<div class="card" onclick="openChat('B.Tech / M.Tech assignment ya project me madad karo')"><div class="icon b6">⚙️</div><br><b>B.Tech / M.Tech</b><p>Assignment & Project</p></div>
+<div class="card" onclick="openChat('Business idea do step by step')"><div class="icon b7">💼</div><br><b>Business Guide</b><p>Business Ideas</p></div>
+<div class="card" onclick="openChat('YouTube / Instagram ke liye content idea do')"><div class="icon b8">🎥</div><br><b>YouTube / Insta</b><p>Content & Script</p></div>
+</div>
+<div style="text-align:center;color:#999;font-size:12px;margin-top:20px">Designed & Built by Vishal Chaudhary</div>
+<div class="nav"><div class="on">🏠<br>Home</div><div onclick="openChat('')">☰<br>Tools</div><div>☰<br>History</div><div>👤<br>प्रोफ़ाइल</div></div>
+<script>
+function openChat(text){document.getElementById("chatBox").style.display="block"; if(text){document.getElementById("userInput").value=text;} document.getElementById("userInput").focus(); window.scrollTo(0,0);}
+function quick(t){openChat(t); ask();}
+async function ask(){
+  const input=document.getElementById("userInput"); const q=input.value; if(!q) return;
+  const chat=document.getElementById("chat");
+  chat.innerHTML+=`<div class="msg"><b>Tum:</b> ${q}</div>`; input.value="";
+  chat.innerHTML+=`<div class="msg" id="loading">AI MAX likh raha hai...</div>`;
+  try{
+    const res=await fetch("/.netlify/functions/gemini",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:q})});
+    const data=await res.json(); document.getElementById("loading").remove();
+    chat.innerHTML+=`<div class="msg"><b>AI MAX:</b> ${data.reply}</div>`; chat.scrollTop=chat.scrollHeight;
+  }catch(e){ document.getElementById("loading").remove(); chat.innerHTML+=`<div class="msg">Error: Netlify me Key check karo</div>`; }
+}
+</script></body></html>
